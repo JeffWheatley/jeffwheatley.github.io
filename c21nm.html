@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C21NM — VP Branch Leader Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1a1a1a;
+    --navy2:   #111111;
+    --gold:    #C9A84C;
+    --gold2:   #a8862e;
+    --bg:      #F0F2F7;
+    --surface: #FFFFFF;
+    --text:    #1a1a2e;
+    --muted:   #6B7280;
+    --border:  #E2E5EA;
+
+    --recruit:  #1F3864;
+    --ops:      #1E7145;
+    --finance:  #6A1B9A;
+    --coaching: #C00000;
+    --platform: #1565C0;
+    --compliance:#E65100;
+    --corp:     #37474F;
+    --schedule: #00695C;
+    --yln:      #B8860B;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-icon {
+    width: 38px; height: 38px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; color: #fff;
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+  }
+  .header-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; letter-spacing: 0.3px; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+  .header-date { font-size: 12px; color: rgba(255,255,255,0.55); text-align: right; }
+
+  /* NAV */
+  .nav-strip {
+    background: var(--navy2);
+    padding: 0 32px;
+    display: flex; gap: 2px;
+    overflow-x: auto; scrollbar-width: none;
+    border-bottom: 2px solid var(--gold);
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 10px 16px;
+    font-size: 11px; font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.85); }
+  .nav-tab.active { color: var(--gold); border-color: var(--gold); }
+
+  /* MAIN */
+  .main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CATEGORY */
+  .category { margin-bottom: 32px; }
+  .category-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .category-bar { height: 3px; width: 32px; border-radius: 2px; flex-shrink: 0; }
+  .category-title { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text); }
+  .category-count {
+    font-size: 11px; color: var(--muted);
+    background: var(--border); border-radius: 20px;
+    padding: 2px 8px; font-weight: 600;
+  }
+
+  /* CARD GRID */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    text-decoration: none;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.10); border-color: transparent; }
+  .card:active { transform: translateY(0); }
+
+  .card-top { display: flex; align-items: center; gap: 10px; }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    font-weight: 700; font-family: 'DM Serif Display', serif;
+  }
+  .card-name { font-weight: 600; font-size: 13px; color: var(--text); line-height: 1.3; }
+  .card-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .card-tag {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 2px 7px; border-radius: 4px; align-self: flex-start;
+  }
+
+  /* COLOR SCHEMES */
+  .c-recruit  { background-color: #E8EDF5; color: var(--recruit); }
+  .c-ops      { background-color: #E8F5E9; color: var(--ops); }
+  .c-finance  { background-color: #F3E5F5; color: var(--finance); }
+  .c-coaching { background-color: #FDECEA; color: var(--coaching); }
+  .c-platform { background-color: #E3F0FD; color: var(--platform); }
+  .c-compliance{ background-color: #FFF3E0; color: var(--compliance); }
+  .c-corp     { background-color: #ECEFF1; color: var(--corp); }
+  .c-schedule { background-color: #E0F2F1; color: var(--schedule); }
+  .c-yln      { background-color: #FFF8DC; color: var(--yln); }
+
+  .b-recruit   { background: var(--recruit); }
+  .b-ops       { background: var(--ops); }
+  .b-finance   { background: var(--finance); }
+  .b-coaching  { background: var(--coaching); }
+  .b-platform  { background: var(--platform); }
+  .b-compliance{ background: var(--compliance); }
+  .b-corp      { background: var(--corp); }
+  .b-schedule  { background: var(--schedule); }
+  .b-yln       { background: var(--yln); }
+
+  .card.recruit::before   { background: var(--recruit); }
+  .card.ops::before       { background: var(--ops); }
+  .card.finance::before   { background: var(--finance); }
+  .card.coaching::before  { background: var(--coaching); }
+  .card.platform::before  { background: var(--platform); }
+  .card.compliance::before{ background: var(--compliance); }
+  .card.corp::before      { background: var(--corp); }
+  .card.schedule::before  { background: var(--schedule); }
+  .card.yln::before       { background: var(--yln); }
+
+  /* QUICK BAR */
+  .quick-bar {
+    background: var(--navy);
+    border-radius: 14px; padding: 14px 20px;
+    margin-bottom: 24px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .quick-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--gold); margin-right: 4px;
+  }
+  .quick-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 6px 12px;
+    font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.85);
+    cursor: pointer; text-decoration: none;
+    transition: background 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .quick-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+  /* SEARCH */
+  .search-wrap { margin-bottom: 24px; position: relative; }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--muted); }
+  .search-input {
+    width: 100%; max-width: 420px;
+    padding: 10px 14px 10px 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px;
+    font-family: 'DM Sans', sans-serif; color: var(--text);
+    background: var(--surface); outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--gold); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* SCRIPT CARDS */
+  .script-card {
+    background: var(--surface); border-radius: 14px;
+    border: 1px solid var(--border); border-left: 4px solid var(--coaching);
+    padding: 16px 20px; margin-bottom: 10px;
+    cursor: pointer; transition: box-shadow 0.15s;
+    text-decoration: none; display: flex; align-items: center; gap: 14px;
+  }
+  .script-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .script-num {
+    width: 32px; height: 32px; background: var(--coaching);
+    border-radius: 8px; color: #fff; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .script-info { flex: 1; }
+  .script-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .script-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .script-arrow { color: var(--muted); font-size: 16px; }
+
+  /* INFO BOX */
+  .info-box {
+    background: linear-gradient(135deg, #FFF8E7 0%, #FFF3E0 100%);
+    border: 1px solid #F0D080; border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 20px;
+    font-size: 13px; color: #5a4000; line-height: 1.7;
+  }
+  .info-box strong { color: var(--navy); }
+
+  .export-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 40px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 0 16px; }
+    .nav-strip { padding: 0 16px; }
+    .main { padding: 20px 12px 60px; }
+    .card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-icon">C21</div>
+    <div>
+      <div class="header-title">CENTURY 21 New Millennium</div>
+      <div class="header-sub">VP & Branch Leader — DC & Rockville Offices</div>
+    </div>
+  </div>
+  <div class="header-date" id="hDate"></div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-strip">
+  <div class="nav-tab active" data-section="all">⊞ All Tools</div>
+  <div class="nav-tab" data-section="recruit">🎯 Recruiting</div>
+  <div class="nav-tab" data-section="onboard">📋 Onboarding</div>
+  <div class="nav-tab" data-section="ops">🏢 Office Ops</div>
+  <div class="nav-tab" data-section="finance">💰 Finance</div>
+  <div class="nav-tab" data-section="coaching">🎓 Coaching</div>
+  <div class="nav-tab" data-section="platform">💻 Platforms</div>
+  <div class="nav-tab" data-section="yln">⭐ YLN & C21</div>
+  <div class="nav-tab" data-section="schedule">📅 Schedule</div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- QUICK LAUNCH -->
+  <div class="quick-bar">
+    <span class="quick-label">⚡ Quick Launch</span>
+    <a class="quick-btn" href="https://brokerage.courted.io/dashboard" target="_blank">🎯 Courted</a>
+    <a class="quick-btn" href="https://c21nm.com/dashboard/" target="_blank">🏠 C21NM Dashboard</a>
+    <a class="quick-btn" href="https://app.skyslope.com/LoginIntegrated.aspx" target="_blank">📁 SkySlope</a>
+    <a class="quick-btn" href="https://matrix.brightmls.com/Matrix/Search/ResidentialSale/Residential" target="_blank">🏡 MLS Matrix</a>
+    <a class="quick-btn" href="https://c21nm.sharepoint.com/SitePages/Home.aspx" target="_blank">📂 SharePoint</a>
+    <a class="quick-btn" href="https://calendar.google.com/calendar/r/day" target="_blank">📅 Calendar</a>
+    <a class="quick-btn" href="https://us06web.zoom.us/j/9984340879?pwd=dFdmUlhTZ244ZFAzaHNUcC95ZVRTUT09" target="_blank">📹 Zoom</a>
+    <a class="quick-btn" href="https://dashboard.ylnteam.com/" target="_blank">⭐ YLN Hub</a>
+    <a class="quick-btn" href="https://form.jotform.com/c21nm/recruit" target="_blank">📝 Recruit Form</a>
+    <a class="quick-btn" href="https://nm.brokercentral.net/#/" target="_blank">💰 Broker Central</a>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="Search any tool or resource...">
+  </div>
+
+  <!-- ══ SECTION: ALL ══ -->
+  <section class="section active" id="sec-all">
+
+    <!-- RECRUITING -->
+    <div class="category" data-cat="recruit">
+      <div class="category-header">
+        <div class="category-bar b-recruit"></div>
+        <div class="category-title">Recruiting & Agent Attraction</div>
+        <span class="category-count">5</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card recruit" href="https://brokerage.courted.io/dashboard" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">CO</div><div class="card-name">Courted</div></div>
+          <div class="card-desc">AI recruiting intelligence — prospect tracking, market data, agent targeting</div>
+          <span class="card-tag c-recruit">Recruiting CRM</span>
+        </a>
+
+        <a class="card recruit" href="https://docs.google.com/spreadsheets/d/15VDFccOgZ39GT63Ng-EBaQXjCNR8AaXSbVwbAWgIdcw/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📊</div><div class="card-name">Recruiting List</div></div>
+          <div class="card-desc">Active prospect pipeline — agent targets, outreach status, follow-up cadence</div>
+          <span class="card-tag c-recruit">Pipeline</span>
+        </a>
+
+        <a class="card recruit" href="https://docs.google.com/spreadsheets/d/1UZvd50L8hBfz49ZnbDh2cthGYNd-GiSdBYURNQ7E2to/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">🤝</div><div class="card-name">Business Affiliation Proposal</div></div>
+          <div class="card-desc">Proposal tracking sheet for agent affiliation conversations</div>
+          <span class="card-tag c-recruit">Proposals</span>
+        </a>
+
+        <a class="card recruit" href="https://c21nm.com/dashboard/branch-leader-files-and-forms/" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📋</div><div class="card-name">Branch Leader Forms</div></div>
+          <div class="card-desc">C21NM affiliate proposal, branch leader files, official forms</div>
+          <span class="card-tag c-recruit">C21NM Portal</span>
+        </a>
+
+        <a class="card recruit" href="https://drive.google.com/drive/folders/1MEstG-9RUcfOVC0ETw4I6oK1SRDTdTA9" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📁</div><div class="card-name">Business Affiliation Drive</div></div>
+          <div class="card-desc">Proposal templates, comp packages, affiliation materials — Google Drive</div>
+          <span class="card-tag c-recruit">Drive</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ONBOARDING -->
+    <div class="category" data-cat="onboard">
+      <div class="category-header">
+        <div class="category-bar b-ops"></div>
+        <div class="category-title">Onboarding & Offboarding</div>
+        <span class="category-count">7</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card ops" href="https://form.jotform.com/c21nm/recruit" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📝</div><div class="card-name">Recruit Intake Form</div></div>
+          <div class="card-desc">New agent onboarding intake — capture info at point of commit</div>
+          <span class="card-tag c-ops">JotForm</span>
+        </a>
+
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/1rhyQyYsVgO8oFL2cG25d5LMruzSHRJmNQsgY0DWkc10/edit?gid=1747902666#gid=1747902666" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📊</div><div class="card-name">Onboarding Sheet</div></div>
+          <div class="card-desc">Track new agent onboarding steps, checklist completion, system setup</div>
+          <span class="card-tag c-ops">Tracking</span>
+        </a>
+
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/18JeJLJp9IpqM41jNdHLSuA6wNy2KZS1W1RoYCD22UI4/edit?gid=46914352#gid=46914352" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🔄</div><div class="card-name">Onboarding Queue</div></div>
+          <div class="card-desc">Pending onboarding pipeline — who's in process and next steps</div>
+          <span class="card-tag c-ops">Queue</span>
+        </a>
+
+        <a class="card ops" href="https://docs.google.com/document/d/1Cvo5p1n5PV9RQD_rP9yky4w91Mx2-lh5GGdktVVXQ4c/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">✉️</div><div class="card-name">Recruit Congratulation & Intake</div></div>
+          <div class="card-desc">Template for welcoming new recruits and initiating onboarding</div>
+          <span class="card-tag c-ops">Template</span>
+        </a>
+
+        <a class="card ops" href="https://drive.google.com/file/d/1iRsB_-Nlfp7PWtglWv8Nu2QZ8GXAt1kv/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📄</div><div class="card-name">Commission Schedule Agreement</div></div>
+          <div class="card-desc">Agent commission structure and split agreement PDF</div>
+          <span class="card-tag c-ops">Agreement</span>
+        </a>
+
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/1AGDcW5_sGHYjUjFPkeYI0hgFKjsRGpGVaIRByCVBwiY/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🔥</div><div class="card-name">Outstanding Fire Deductions</div></div>
+          <div class="card-desc">Outstanding deductions tracker for departing agents</div>
+          <span class="card-tag c-ops">Offboarding</span>
+        </a>
+
+        <a class="card ops" href="https://form.jotform.com/c21nm/outprocessing-request-form" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🚪</div><div class="card-name">Agent Outprocessing Form</div></div>
+          <div class="card-desc">Official offboarding request form for departing agents</div>
+          <span class="card-tag c-ops">JotForm</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- OFFICE OPERATIONS -->
+    <div class="category" data-cat="ops">
+      <div class="category-header">
+        <div class="category-bar b-corp"></div>
+        <div class="category-title">Office Management & Operations</div>
+        <span class="category-count">8</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card corp" href="https://c21nm.com/dashboard/" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏠</div><div class="card-name">C21NM Agent Dashboard</div></div>
+          <div class="card-desc">Century 21 NM portal — agent resources, tools, company announcements</div>
+          <span class="card-tag c-corp">C21NM</span>
+        </a>
+
+        <a class="card corp" href="https://c21nm.sharepoint.com/SitePages/Home.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">📂</div><div class="card-name">SharePoint — Team Site</div></div>
+          <div class="card-desc">C21NM intranet — branch documents, policies, company resources</div>
+          <span class="card-tag c-corp">SharePoint</span>
+        </a>
+
+        <a class="card corp" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FDC" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏛️</div><div class="card-name">DC Branch Docs</div></div>
+          <div class="card-desc">Capitol Hill office budget documents, issued reports, compliance files</div>
+          <span class="card-tag c-corp">DC Office</span>
+        </a>
+
+        <a class="card corp" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FRockville" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏢</div><div class="card-name">Rockville Branch Docs</div></div>
+          <div class="card-desc">Rockville office budget documents, issued reports, compliance files</div>
+          <span class="card-tag c-corp">Rockville</span>
+        </a>
+
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/146tJrk-eTVYDOSEmY4EmDEEMi1MQ7BoG2i37b6PJZ_U/edit?gid=70522192#gid=70522192" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">👥</div><div class="card-name">DC Master Agent Roster & Splits</div></div>
+          <div class="card-desc">DC office agent roster, commission splits, production tracking</div>
+          <span class="card-tag c-corp">DC Roster</span>
+        </a>
+
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/1krFYNPzOAhFafTZdl42xzFNHeeNAtA8jUoHKHWcDuL0/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">📈</div><div class="card-name">Rockville Agent Splits</div></div>
+          <div class="card-desc">Rockville office commission splits and agent compensation schedule</div>
+          <span class="card-tag c-corp">Rockville</span>
+        </a>
+
+        <a class="card corp" href="https://docs.google.com/document/d/15qSCShdQmLyhwT45aeitYpxor9aMUnMEXgfZJonQqFw/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🔑</div><div class="card-name">Jeff's Office Codes</div></div>
+          <div class="card-desc">Office access codes, door codes, and secure building information</div>
+          <span class="card-tag c-corp">Access</span>
+        </a>
+
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/1VIOll9d9eRO7I_tIj-fSLnBQxPzCAflPelc-4r-Cmrs/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">✅</div><div class="card-name">C21 Essentials Tracker</div></div>
+          <div class="card-desc">Office management essentials checklist and compliance tracking</div>
+          <span class="card-tag c-corp">Operations</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- FINANCIAL MANAGEMENT -->
+    <div class="category" data-cat="finance">
+      <div class="category-header">
+        <div class="category-bar b-finance"></div>
+        <div class="category-title">Financial Management & P&L</div>
+        <span class="category-count">5</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card finance" href="https://nm.brokercentral.net/#/" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">BC</div><div class="card-name">Broker Central</div></div>
+          <div class="card-desc">NM financial portal — commission disbursements, agent financials, reporting</div>
+          <span class="card-tag c-finance">Financials</span>
+        </a>
+
+        <a class="card finance" href="https://www.erelocation.net/3.25/admin/default.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">🏠</div><div class="card-name">eRelocation</div></div>
+          <div class="card-desc">Relocation referral management and corporate relocation tracking</div>
+          <span class="card-tag c-finance">Relocation</span>
+        </a>
+
+        <a class="card finance" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FDC%2F2026%20Budget%2FSupport" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">📊</div><div class="card-name">DC Budget Support Docs</div></div>
+          <div class="card-desc">2026 DC office budget support documents — SharePoint</div>
+          <span class="card-tag c-finance">DC Budget</span>
+        </a>
+
+        <a class="card finance" href="https://c21nm-my.sharepoint.com/:x:/r/personal/jeff_wheatley_c21nm_com/_layouts/15/doc2.aspx?sourcedoc=%7B8B77428B-C87F-4AF8-921D-DBCCEA1CB4B7%7D&file=Rockville%20Agent%20Splits%20.xlsx" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">💹</div><div class="card-name">Rockville Agent Splits XLSX</div></div>
+          <div class="card-desc">Rockville commission split schedule — SharePoint Excel file</div>
+          <span class="card-tag c-finance">Rockville</span>
+        </a>
+
+        <a class="card finance" href="https://docs.google.com/spreadsheets/d/1WW2GXsekGh0L2qGBRKaWwGaUVl7-Vo7N-gjUlEycJ7c/edit?gid=528285805#gid=528285805" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">📋</div><div class="card-name">Wealth Plan</div></div>
+          <div class="card-desc">Jeff's personal wealth planning spreadsheet — financial goals and tracking</div>
+          <span class="card-tag c-finance">Planning</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- AGENT COACHING -->
+    <div class="category" data-cat="coaching">
+      <div class="category-header">
+        <div class="category-bar b-coaching"></div>
+        <div class="category-title">Agent Coaching & Training Resources</div>
+        <span class="category-count">6</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card coaching" href="https://drive.google.com/drive/u/0/folders/1MUef3yy9F6dQRTCb7Z-qbQfnULhQMdRo" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">🗺️</div><div class="card-name">DC Coaching Drive</div></div>
+          <div class="card-desc">Washington D.C. coaching materials, resources, and agent documents</div>
+          <span class="card-tag c-coaching">DC Office</span>
+        </a>
+
+        <a class="card coaching" href="https://drive.google.com/drive/folders/1JveKBtirtpXsrMe09KElOgLkg-qzik2U" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">🌿</div><div class="card-name">Maryland Coaching Drive</div></div>
+          <div class="card-desc">Maryland/Rockville office coaching materials and agent resources</div>
+          <span class="card-tag c-coaching">Rockville</span>
+        </a>
+
+        <a class="card coaching" href="https://docs.google.com/document/d/1RZLbfxLvWy9c7E2CBw7hye55IxRBlO8qYFTu6xqQodY/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📧</div><div class="card-name">DC New Agent Email Series</div></div>
+          <div class="card-desc">Templated new agent welcome email series for DC office onboarding</div>
+          <span class="card-tag c-coaching">Templates</span>
+        </a>
+
+        <a class="card coaching" href="https://drive.google.com/drive/folders/1cwIcHb_iN2iiTAqCOXjTrIDk3X_gQaXy" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">✉️</div><div class="card-name">Branch Leader Email Templates</div></div>
+          <div class="card-desc">Curated email templates for all Branch Leader communications</div>
+          <span class="card-tag c-coaching">Templates</span>
+        </a>
+
+        <a class="card coaching" href="https://docs.google.com/spreadsheets/d/1JS5rM19H0BkAmeasoXSQtWK_degXjVC3xMaIvBkRgtM/edit?gid=952698920#gid=952698920" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📡</div><div class="card-name">RealScout Adoption Tracker</div></div>
+          <div class="card-desc">Agent adoption tracking for RealScout platform rollout</div>
+          <span class="card-tag c-coaching">Adoption</span>
+        </a>
+
+        <a class="card coaching" href="https://assets-prod.mikeferry.com/main/files/2012_SSR_LV_Workbook_Points.pdf" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📗</div><div class="card-name">Mike Ferry SSR Workbook</div></div>
+          <div class="card-desc">Mike Ferry Scripts & Sales Rally workbook — agent training reference</div>
+          <span class="card-tag c-coaching">Training</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- PLATFORMS & MLS -->
+    <div class="category" data-cat="platform">
+      <div class="category-header">
+        <div class="category-bar b-platform"></div>
+        <div class="category-title">Platforms, MLS & Compliance</div>
+        <span class="category-count">6</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card platform" href="https://matrix.brightmls.com/Matrix/Search/ResidentialSale/Residential" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">MLS</div><div class="card-name">Bright MLS — Matrix</div></div>
+          <div class="card-desc">DMV MLS platform — listings, search, market data, entry</div>
+          <span class="card-tag c-platform">Primary MLS</span>
+        </a>
+
+        <a class="card platform" href="https://app.skyslope.com/LoginIntegrated.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">SS</div><div class="card-name">SkySlope</div></div>
+          <div class="card-desc">Transaction compliance — file management, checklists, e-sign</div>
+          <span class="card-tag c-platform">Compliance</span>
+        </a>
+
+        <a class="card platform" href="https://jeffwheatley911.realscout.com/agent" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">RS</div><div class="card-name">RealScout</div></div>
+          <div class="card-desc">Buyer search intelligence — listing alerts, buyer behavior tracking</div>
+          <span class="card-tag c-platform">Buyer Tool</span>
+        </a>
+
+        <a class="card platform" href="https://support.brightmls.com/s/article/Listing-Entry-and-Office-Exclusives" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">📖</div><div class="card-name">Bright MLS — Listing Entry Guide</div></div>
+          <div class="card-desc">Office exclusives policy, listing entry rules and compliance guidance</div>
+          <span class="card-tag c-platform">MLS Rules</span>
+        </a>
+
+        <a class="card platform" href="https://login.connect.realtor/#!/forgotmember" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">🔍</div><div class="card-name">NRDS Look Up</div></div>
+          <div class="card-desc">National REALTOR® Database System — member ID lookup and verification</div>
+          <span class="card-tag c-platform">NAR</span>
+        </a>
+
+        <a class="card platform" href="https://gcaar.azurewebsites.net/docs/default-source/member-services-documents/member-applications/new-gcaar-realtor-application---dc.pdf" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">📋</div><div class="card-name">GCAAR DC Application</div></div>
+          <div class="card-desc">New GCAAR REALTOR® application — DC membership onboarding form</div>
+          <span class="card-tag c-platform">GCAAR</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- YLN & C21NM -->
+    <div class="category" data-cat="yln">
+      <div class="category-header">
+        <div class="category-bar b-yln"></div>
+        <div class="category-title">YLN Lead Program & C21NM Corporate</div>
+        <span class="category-count">6</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card yln" href="https://dashboard.ylnteam.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">YLN</div><div class="card-name">YLN Hub Dashboard</div></div>
+          <div class="card-desc">Your Local Neighborhood lead program portal — agent lead distribution</div>
+          <span class="card-tag c-yln">Lead Portal</span>
+        </a>
+
+        <a class="card yln" href="https://www.canva.com/design/DAGlqHpaOmY/cW0zjUsXChSZRequZ2Qn-Q/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📘</div><div class="card-name">YLN Lead Programs Reference</div></div>
+          <div class="card-desc">C21NM lead program reference guide — updated Feb 2026</div>
+          <span class="card-tag c-yln">Reference</span>
+        </a>
+
+        <a class="card yln" href="https://www.canva.com/design/DAGlqIePQhY/PmaPwEJD1mVFzgR85QpKwg/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📗</div><div class="card-name">YLN Grid Overview</div></div>
+          <div class="card-desc">C21NM YLN program grid and structure overview — Feb 2026</div>
+          <span class="card-tag c-yln">Overview</span>
+        </a>
+
+        <a class="card yln" href="https://form.jotform.com/YLN1/c21-nm-lead-program-signup-form-new" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📝</div><div class="card-name">YLN Lead Program Signup</div></div>
+          <div class="card-desc">C21NM & YLN lead program agent application and signup form</div>
+          <span class="card-tag c-yln">Signup</span>
+        </a>
+
+        <a class="card yln" href="https://docs.google.com/document/d/1BbI8QmAzBCgTEyanEgKsgumYujc3cc67vVm49Mnn5-o/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">🔄</div><div class="card-name">Wipe The Slate Clean</div></div>
+          <div class="card-desc">YLN agent reset / clean slate program documentation</div>
+          <span class="card-tag c-yln">YLN</span>
+        </a>
+
+        <a class="card yln" href="https://www.c21nm.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">🌐</div><div class="card-name">C21NM Website</div></div>
+          <div class="card-desc">Century 21 New Millennium public website — brand, listings, agent roster</div>
+          <span class="card-tag c-yln">Corporate</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- SCHEDULING -->
+    <div class="category" data-cat="schedule">
+      <div class="category-header">
+        <div class="category-bar b-schedule"></div>
+        <div class="category-title">Scheduling, Communication & Productivity</div>
+        <span class="category-count">6</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card schedule" href="https://calendar.google.com/calendar/r/day" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📅</div><div class="card-name">Google Calendar</div></div>
+          <div class="card-desc">Primary calendar — office hours, agent meetings, recruiting calls</div>
+          <span class="card-tag c-schedule">Calendar</span>
+        </a>
+
+        <a class="card schedule" href="https://calendly.com/jeff-wheatley-c21nm/30-minute-consult-clone" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">🗓️</div><div class="card-name">Calendly — 30 Min Consult</div></div>
+          <div class="card-desc">Booking link for agent consultations and recruiting conversations</div>
+          <span class="card-tag c-schedule">Booking</span>
+        </a>
+
+        <a class="card schedule" href="https://us06web.zoom.us/j/9984340879?pwd=dFdmUlhTZ244ZFAzaHNUcC95ZVRTUT09" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📹</div><div class="card-name">Zoom — Personal Room</div></div>
+          <div class="card-desc">Jeff's personal Zoom meeting room for team calls and coaching</div>
+          <span class="card-tag c-schedule">Zoom</span>
+        </a>
+
+        <a class="card schedule" href="https://claude.ai/public/artifacts/a552ba00-4ac6-4004-b951-dceea5e1870a" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">⚡</div><div class="card-name">Daily Focus Finder</div></div>
+          <div class="card-desc">Executive morning & evening checklist — built in Claude</div>
+          <span class="card-tag c-schedule">Productivity</span>
+        </a>
+
+        <a class="card schedule" href="https://claude.ai/public/artifacts/8db415d6-cf46-4803-8059-0ad7b9adfd54" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📋</div><div class="card-name">Weekly Command Schedule</div></div>
+          <div class="card-desc">Jeff's weekly time-block and priority command schedule — built in Claude</div>
+          <span class="card-tag c-schedule">Productivity</span>
+        </a>
+
+        <a class="card schedule" href="https://claude.ai/public/artifacts/5679784c-6e2c-42e0-b344-2ab6ae535ef4" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">🤖</div><div class="card-name">AI Roadmap for Agents</div></div>
+          <div class="card-desc">5-phase AI adoption roadmap for real estate agents — Claude artifact</div>
+          <span class="card-tag c-schedule">AI Tools</span>
+        </a>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══ SECTION: RECRUITING ══ -->
+  <section class="section" id="sec-recruit">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-recruit"></div>
+        <div class="category-title">Recruiting & Agent Attraction</div>
+      </div>
+      <div class="card-grid">
+        <a class="card recruit" href="https://brokerage.courted.io/dashboard" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">CO</div><div class="card-name">Courted</div></div>
+          <div class="card-desc">AI recruiting intelligence — prospect tracking, market data, agent targeting by production</div>
+          <span class="card-tag c-recruit">Recruiting CRM</span>
+        </a>
+        <a class="card recruit" href="https://docs.google.com/spreadsheets/d/15VDFccOgZ39GT63Ng-EBaQXjCNR8AaXSbVwbAWgIdcw/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📊</div><div class="card-name">Recruiting List</div></div>
+          <div class="card-desc">Active prospect pipeline — agent targets, outreach status, follow-up cadence</div>
+          <span class="card-tag c-recruit">Pipeline</span>
+        </a>
+        <a class="card recruit" href="https://docs.google.com/spreadsheets/d/1UZvd50L8hBfz49ZnbDh2cthGYNd-GiSdBYURNQ7E2to/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">🤝</div><div class="card-name">Business Affiliation Proposal</div></div>
+          <div class="card-desc">Proposal tracking sheet for agent affiliation conversations and commitments</div>
+          <span class="card-tag c-recruit">Proposals</span>
+        </a>
+        <a class="card recruit" href="https://drive.google.com/drive/folders/1MEstG-9RUcfOVC0ETw4I6oK1SRDTdTA9" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📁</div><div class="card-name">Affiliation Proposal Drive</div></div>
+          <div class="card-desc">Proposal templates, comp packages, affiliation presentation materials</div>
+          <span class="card-tag c-recruit">Drive</span>
+        </a>
+        <a class="card recruit" href="https://c21nm.com/dashboard/branch-leader-files-and-forms/" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📋</div><div class="card-name">Branch Leader Forms</div></div>
+          <div class="card-desc">C21NM official branch leader files — affiliation proposal and onboarding docs</div>
+          <span class="card-tag c-recruit">C21NM Portal</span>
+        </a>
+        <a class="card recruit" href="https://app.callrail.com/v2/a/507484994/reports/call-list" target="_blank">
+          <div class="card-top"><div class="card-icon c-recruit">📞</div><div class="card-name">CallRail — Call Log</div></div>
+          <div class="card-desc">Call tracking and attribution — inbound recruiting calls and marketing ROI</div>
+          <span class="card-tag c-recruit">Call Tracking</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: ONBOARDING ══ -->
+  <section class="section" id="sec-onboard">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-ops"></div>
+        <div class="category-title">Onboarding & Offboarding</div>
+      </div>
+      <div class="card-grid">
+        <a class="card ops" href="https://form.jotform.com/c21nm/recruit" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📝</div><div class="card-name">Recruit Intake Form</div></div>
+          <div class="card-desc">New agent onboarding intake — capture all info at point of commitment</div>
+          <span class="card-tag c-ops">JotForm</span>
+        </a>
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/1rhyQyYsVgO8oFL2cG25d5LMruzSHRJmNQsgY0DWkc10/edit?gid=1747902666#gid=1747902666" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📊</div><div class="card-name">Onboarding Sheet</div></div>
+          <div class="card-desc">Track new agent steps, checklist completion, system setup status</div>
+          <span class="card-tag c-ops">Tracking</span>
+        </a>
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/18JeJLJp9IpqM41jNdHLSuA6wNy2KZS1W1RoYCD22UI4/edit?gid=46914352#gid=46914352" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🔄</div><div class="card-name">Onboarding Queue</div></div>
+          <div class="card-desc">Pending onboarding pipeline — who's in process and what's next</div>
+          <span class="card-tag c-ops">Queue</span>
+        </a>
+        <a class="card ops" href="https://docs.google.com/document/d/1Cvo5p1n5PV9RQD_rP9yky4w91Mx2-lh5GGdktVVXQ4c/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">✉️</div><div class="card-name">Recruit Welcome & Intake Doc</div></div>
+          <div class="card-desc">Template for welcoming new recruits and initiating full onboarding</div>
+          <span class="card-tag c-ops">Template</span>
+        </a>
+        <a class="card ops" href="https://drive.google.com/file/d/1iRsB_-Nlfp7PWtglWv8Nu2QZ8GXAt1kv/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📄</div><div class="card-name">Commission Schedule Agreement</div></div>
+          <div class="card-desc">Agent commission structure and split agreement document</div>
+          <span class="card-tag c-ops">Agreement</span>
+        </a>
+        <a class="card ops" href="https://drive.google.com/file/d/1OiHrt21V_1fOXnJqxmUg5N0bH1ZPqUN1/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">📋</div><div class="card-name">Pre-FIRE Guidelines</div></div>
+          <div class="card-desc">Guidelines for agents approaching termination or resignation</div>
+          <span class="card-tag c-ops">Offboarding</span>
+        </a>
+        <a class="card ops" href="https://docs.google.com/spreadsheets/d/1AGDcW5_sGHYjUjFPkeYI0hgFKjsRGpGVaIRByCVBwiY/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🔥</div><div class="card-name">Outstanding Fire Deductions</div></div>
+          <div class="card-desc">Track outstanding deductions and balances for departing agents</div>
+          <span class="card-tag c-ops">Offboarding</span>
+        </a>
+        <a class="card ops" href="https://form.jotform.com/c21nm/outprocessing-request-form" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🚪</div><div class="card-name">Agent Outprocessing Form</div></div>
+          <div class="card-desc">Official offboarding and outprocessing request form for departing agents</div>
+          <span class="card-tag c-ops">JotForm</span>
+        </a>
+        <a class="card ops" href="https://gcaar.azurewebsites.net/docs/default-source/member-services-documents/member-applications/new-gcaar-realtor-application---dc.pdf" target="_blank">
+          <div class="card-top"><div class="card-icon c-ops">🏛️</div><div class="card-name">GCAAR DC Application</div></div>
+          <div class="card-desc">New DC REALTOR® membership application — GCAAR onboarding form</div>
+          <span class="card-tag c-ops">GCAAR</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: OFFICE OPS ══ -->
+  <section class="section" id="sec-ops">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-corp"></div>
+        <div class="category-title">Office Management & Operations</div>
+      </div>
+      <div class="card-grid">
+        <a class="card corp" href="https://c21nm.com/dashboard/" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏠</div><div class="card-name">C21NM Agent Dashboard</div></div>
+          <div class="card-desc">Century 21 NM portal — agent resources, tools, announcements</div>
+          <span class="card-tag c-corp">C21NM</span>
+        </a>
+        <a class="card corp" href="https://c21nm.sharepoint.com/SitePages/Home.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">📂</div><div class="card-name">SharePoint — Team Site</div></div>
+          <div class="card-desc">C21NM intranet — branch documents, policies, company resources</div>
+          <span class="card-tag c-corp">SharePoint</span>
+        </a>
+        <a class="card corp" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FDC" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏛️</div><div class="card-name">DC Branch Docs</div></div>
+          <div class="card-desc">Capitol Hill office — budget docs, issued reports, compliance files</div>
+          <span class="card-tag c-corp">DC Office</span>
+        </a>
+        <a class="card corp" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FRockville" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏢</div><div class="card-name">Rockville Branch Docs</div></div>
+          <div class="card-desc">Rockville office — budget docs, issued reports, compliance files</div>
+          <span class="card-tag c-corp">Rockville</span>
+        </a>
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/146tJrk-eTVYDOSEmY4EmDEEMi1MQ7BoG2i37b6PJZ_U/edit?gid=70522192#gid=70522192" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">👥</div><div class="card-name">DC Master Agent Roster</div></div>
+          <div class="card-desc">DC office roster, commission splits, production records</div>
+          <span class="card-tag c-corp">DC Roster</span>
+        </a>
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/1krFYNPzOAhFafTZdl42xzFNHeeNAtA8jUoHKHWcDuL0/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">📈</div><div class="card-name">Rockville Agent Splits</div></div>
+          <div class="card-desc">Rockville commission splits and agent compensation schedule</div>
+          <span class="card-tag c-corp">Rockville</span>
+        </a>
+        <a class="card corp" href="https://docs.google.com/spreadsheets/d/1VIOll9d9eRO7I_tIj-fSLnBQxPzCAflPelc-4r-Cmrs/edit?gid=0#gid=0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">✅</div><div class="card-name">C21 Essentials Tracker</div></div>
+          <div class="card-desc">Office management essentials and compliance checklist</div>
+          <span class="card-tag c-corp">Operations</span>
+        </a>
+        <a class="card corp" href="https://docs.google.com/document/d/15qSCShdQmLyhwT45aeitYpxor9aMUnMEXgfZJonQqFw/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🔑</div><div class="card-name">Jeff's Office Codes</div></div>
+          <div class="card-desc">Office access codes, door codes, secure building information</div>
+          <span class="card-tag c-corp">Access</span>
+        </a>
+        <a class="card corp" href="https://c21nm-my.sharepoint.com/:x:/p/esther_camarotte/IQCxn_XBpzD-SozVeWTfu50gAQU9umv8e0EyrNl36txA5bc" target="_blank">
+          <div class="card-top"><div class="card-icon c-corp">🏦</div><div class="card-name">Commercial Agents</div></div>
+          <div class="card-desc">Commercial agent roster and tracking — SharePoint file</div>
+          <span class="card-tag c-corp">Commercial</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: FINANCE ══ -->
+  <section class="section" id="sec-finance">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-finance"></div>
+        <div class="category-title">Financial Management & P&L</div>
+      </div>
+      <div class="card-grid">
+        <a class="card finance" href="https://nm.brokercentral.net/#/" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">BC</div><div class="card-name">Broker Central</div></div>
+          <div class="card-desc">NM financial portal — commission disbursements, agent financials, P&L reporting</div>
+          <span class="card-tag c-finance">Financials</span>
+        </a>
+        <a class="card finance" href="https://www.erelocation.net/3.25/admin/default.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">🏠</div><div class="card-name">eRelocation</div></div>
+          <div class="card-desc">Relocation referral management and corporate relocation tracking</div>
+          <span class="card-tag c-finance">Relocation</span>
+        </a>
+        <a class="card finance" href="https://c21nm.sharepoint.com/BranchDocs/Forms/AllItems.aspx?id=%2FBranchDocs%2FDC%2F2026%20Budget%2FSupport" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">📊</div><div class="card-name">DC 2026 Budget Support</div></div>
+          <div class="card-desc">DC office 2026 budget support documents on SharePoint</div>
+          <span class="card-tag c-finance">DC Budget</span>
+        </a>
+        <a class="card finance" href="https://c21nm-my.sharepoint.com/:x:/r/personal/jeff_wheatley_c21nm_com/_layouts/15/doc2.aspx?sourcedoc=%7B8B77428B-C87F-4AF8-921D-DBCCEA1CB4B7%7D&file=Rockville%20Agent%20Splits%20.xlsx" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">💹</div><div class="card-name">Rockville Splits XLSX</div></div>
+          <div class="card-desc">Rockville commission split schedule — SharePoint Excel file</div>
+          <span class="card-tag c-finance">Rockville</span>
+        </a>
+        <a class="card finance" href="https://docs.google.com/spreadsheets/d/1WW2GXsekGh0L2qGBRKaWwGaUVl7-Vo7N-gjUlEycJ7c/edit?gid=528285805#gid=528285805" target="_blank">
+          <div class="card-top"><div class="card-icon c-finance">📋</div><div class="card-name">Wealth Plan</div></div>
+          <div class="card-desc">Personal wealth planning spreadsheet — financial goals and tracking</div>
+          <span class="card-tag c-finance">Planning</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: COACHING ══ -->
+  <section class="section" id="sec-coaching">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-coaching"></div>
+        <div class="category-title">Agent Coaching & Training Resources</div>
+      </div>
+      <div class="card-grid">
+        <a class="card coaching" href="https://drive.google.com/drive/u/0/folders/1MUef3yy9F6dQRTCb7Z-qbQfnULhQMdRo" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">🗺️</div><div class="card-name">DC Coaching Drive</div></div>
+          <div class="card-desc">Washington D.C. coaching materials, resources, and agent documents</div>
+          <span class="card-tag c-coaching">DC Office</span>
+        </a>
+        <a class="card coaching" href="https://drive.google.com/drive/folders/1JveKBtirtpXsrMe09KElOgLkg-qzik2U" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">🌿</div><div class="card-name">Maryland Coaching Drive</div></div>
+          <div class="card-desc">Maryland/Rockville office coaching materials and agent resources</div>
+          <span class="card-tag c-coaching">Rockville</span>
+        </a>
+        <a class="card coaching" href="https://docs.google.com/document/d/1RZLbfxLvWy9c7E2CBw7hye55IxRBlO8qYFTu6xqQodY/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📧</div><div class="card-name">DC New Agent Email Series</div></div>
+          <div class="card-desc">Templated onboarding email series for new DC office agents</div>
+          <span class="card-tag c-coaching">Templates</span>
+        </a>
+        <a class="card coaching" href="https://drive.google.com/drive/folders/1cwIcHb_iN2iiTAqCOXjTrIDk3X_gQaXy" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">✉️</div><div class="card-name">Branch Leader Email Templates</div></div>
+          <div class="card-desc">Curated email templates for all Branch Leader communications</div>
+          <span class="card-tag c-coaching">Templates</span>
+        </a>
+        <a class="card coaching" href="https://docs.google.com/spreadsheets/d/1JS5rM19H0BkAmeasoXSQtWK_degXjVC3xMaIvBkRgtM/edit?gid=952698920#gid=952698920" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📡</div><div class="card-name">RealScout Adoption Tracker</div></div>
+          <div class="card-desc">Track agent adoption and usage of RealScout across both offices</div>
+          <span class="card-tag c-coaching">Adoption</span>
+        </a>
+        <a class="card coaching" href="https://assets-prod.mikeferry.com/main/files/2012_SSR_LV_Workbook_Points.pdf" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📗</div><div class="card-name">Mike Ferry SSR Workbook</div></div>
+          <div class="card-desc">Scripts & Sales Rally workbook — scripts, objection handling, training</div>
+          <span class="card-tag c-coaching">Training</span>
+        </a>
+        <a class="card coaching" href="https://www.mojosells.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-coaching">📲</div><div class="card-name">Mojo Dialer</div></div>
+          <div class="card-desc">Power dialer — triple-line calling, voicemail drop, lead list management</div>
+          <span class="card-tag c-coaching">Dialer</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: PLATFORMS ══ -->
+  <section class="section" id="sec-platform">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-platform"></div>
+        <div class="category-title">Platforms, MLS & Compliance</div>
+      </div>
+      <div class="card-grid">
+        <a class="card platform" href="https://matrix.brightmls.com/Matrix/Search/ResidentialSale/Residential" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">MLS</div><div class="card-name">Bright MLS — Matrix</div></div>
+          <div class="card-desc">DMV MLS — listings, search, stats, entry & management</div>
+          <span class="card-tag c-platform">Primary MLS</span>
+        </a>
+        <a class="card platform" href="https://app.skyslope.com/LoginIntegrated.aspx" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">SS</div><div class="card-name">SkySlope</div></div>
+          <div class="card-desc">Transaction compliance — file management, checklists, e-signatures</div>
+          <span class="card-tag c-platform">Compliance</span>
+        </a>
+        <a class="card platform" href="https://jeffwheatley911.realscout.com/agent" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">RS</div><div class="card-name">RealScout</div></div>
+          <div class="card-desc">Buyer search intelligence — listing alerts, buyer behavior tracking</div>
+          <span class="card-tag c-platform">Buyer Tool</span>
+        </a>
+        <a class="card platform" href="https://support.brightmls.com/s/article/Listing-Entry-and-Office-Exclusives" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">📖</div><div class="card-name">MLS Listing Entry Guide</div></div>
+          <div class="card-desc">Office exclusives policy, listing entry rules, compliance guidance</div>
+          <span class="card-tag c-platform">MLS Rules</span>
+        </a>
+        <a class="card platform" href="https://login.connect.realtor/#!/forgotmember" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">🔍</div><div class="card-name">NRDS Look Up</div></div>
+          <div class="card-desc">National REALTOR® Database — member ID lookup and verification</div>
+          <span class="card-tag c-platform">NAR</span>
+        </a>
+        <a class="card platform" href="https://gcaar.azurewebsites.net/docs/default-source/member-services-documents/member-applications/new-gcaar-realtor-application---dc.pdf" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">📋</div><div class="card-name">GCAAR DC Application</div></div>
+          <div class="card-desc">New GCAAR REALTOR® application for DC membership onboarding</div>
+          <span class="card-tag c-platform">GCAAR</span>
+        </a>
+        <a class="card platform" href="https://app.callrail.com/v2/a/507484994/reports/call-list" target="_blank">
+          <div class="card-top"><div class="card-icon c-platform">📞</div><div class="card-name">CallRail</div></div>
+          <div class="card-desc">Call tracking and attribution — know which marketing drives inbound calls</div>
+          <span class="card-tag c-platform">Call Tracking</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: YLN ══ -->
+  <section class="section" id="sec-yln">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-yln"></div>
+        <div class="category-title">YLN Lead Program & C21NM Corporate</div>
+      </div>
+      <div class="card-grid">
+        <a class="card yln" href="https://dashboard.ylnteam.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">YLN</div><div class="card-name">YLN Hub Dashboard</div></div>
+          <div class="card-desc">Your Local Neighborhood portal — agent lead distribution and management</div>
+          <span class="card-tag c-yln">Lead Portal</span>
+        </a>
+        <a class="card yln" href="https://www.canva.com/design/DAGlqHpaOmY/cW0zjUsXChSZRequZ2Qn-Q/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📘</div><div class="card-name">YLN Lead Programs Reference</div></div>
+          <div class="card-desc">C21NM lead program reference guide — updated February 2026</div>
+          <span class="card-tag c-yln">Reference</span>
+        </a>
+        <a class="card yln" href="https://www.canva.com/design/DAGlqIePQhY/PmaPwEJD1mVFzgR85QpKwg/view" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📗</div><div class="card-name">YLN Grid Overview</div></div>
+          <div class="card-desc">C21NM YLN program structure and grid — February 2026</div>
+          <span class="card-tag c-yln">Overview</span>
+        </a>
+        <a class="card yln" href="https://form.jotform.com/YLN1/c21-nm-lead-program-signup-form-new" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">📝</div><div class="card-name">YLN Agent Signup Form</div></div>
+          <div class="card-desc">C21NM & YLN lead program agent application form</div>
+          <span class="card-tag c-yln">Signup</span>
+        </a>
+        <a class="card yln" href="https://docs.google.com/document/d/1BbI8QmAzBCgTEyanEgKsgumYujc3cc67vVm49Mnn5-o/edit?tab=t.0" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">🔄</div><div class="card-name">Wipe The Slate Clean</div></div>
+          <div class="card-desc">YLN agent reset documentation — clean slate program</div>
+          <span class="card-tag c-yln">YLN</span>
+        </a>
+        <a class="card yln" href="https://www.c21nm.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-yln">🌐</div><div class="card-name">C21NM Website</div></div>
+          <div class="card-desc">Century 21 New Millennium corporate website — brand, listings, agents</div>
+          <span class="card-tag c-yln">Corporate</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: SCHEDULE ══ -->
+  <section class="section" id="sec-schedule">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-schedule"></div>
+        <div class="category-title">Scheduling, Communication & Productivity</div>
+      </div>
+      <div class="card-grid">
+        <a class="card schedule" href="https://calendar.google.com/calendar/r/day" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📅</div><div class="card-name">Google Calendar</div></div>
+          <div class="card-desc">Primary calendar — office hours, agent meetings, recruiting calls, time blocks</div>
+          <span class="card-tag c-schedule">Calendar</span>
+        </a>
+        <a class="card schedule" href="https://calendly.com/jeff-wheatley-c21nm/30-minute-consult-clone" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">🗓️</div><div class="card-name">Calendly — 30 Min Consult</div></div>
+          <div class="card-desc">Booking link for agent consultations and recruiting conversations</div>
+          <span class="card-tag c-schedule">Booking</span>
+        </a>
+        <a class="card schedule" href="https://us06web.zoom.us/j/9984340879?pwd=dFdmUlhTZ244ZFAzaHNUcC95ZVRTUT09" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📹</div><div class="card-name">Zoom — Personal Room</div></div>
+          <div class="card-desc">Personal Zoom room for team calls, coaching sessions, and recruiting</div>
+          <span class="card-tag c-schedule">Zoom</span>
+        </a>
+        <a class="card schedule" href="https://www.zoom.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">💻</div><div class="card-name">Zoom Platform</div></div>
+          <div class="card-desc">Zoom platform main login and account management</div>
+          <span class="card-tag c-schedule">Zoom</span>
+        </a>
+        <a class="card schedule" href="https://claude.ai/public/artifacts/a552ba00-4ac6-4004-b951-dceea5e1870a" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">⚡</div><div class="card-name">Daily Focus Finder</div></div>
+          <div class="card-desc">Executive morning & evening checklist — VP daily command tool</div>
+          <span class="card-tag c-schedule">Productivity</span>
+        </a>
+        <a class="card schedule" href="https://claude.ai/public/artifacts/8db415d6-cf46-4803-8059-0ad7b9adfd54" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">📋</div><div class="card-name">Weekly Command Schedule</div></div>
+          <div class="card-desc">Time-block and priority schedule — built in Claude for VP role</div>
+          <span class="card-tag c-schedule">Productivity</span>
+        </a>
+        <a class="card schedule" href="https://claude.ai/public/artifacts/5679784c-6e2c-42e0-b344-2ab6ae535ef4" target="_blank">
+          <div class="card-top"><div class="card-icon c-schedule">🤖</div><div class="card-name">AI Roadmap for Agents</div></div>
+          <div class="card-desc">5-phase AI adoption system for real estate agents — share with your team</div>
+          <span class="card-tag c-schedule">AI Tools</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="export-note">C21NM VP Branch Leader Command Center &nbsp;·&nbsp; DC & Rockville Offices &nbsp;·&nbsp; jeffwheatley.github.io/c21 &nbsp;·&nbsp; 2026</div>
+
+</main>
+
+<script>
+// Date
+const d = new Date();
+document.getElementById('hDate').innerHTML =
+  d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) +
+  '<br><span style="font-size:10px;opacity:0.5">C21NM — DC & Rockville</span>';
+
+// Tab nav
+const sectionMap = {
+  all:      'sec-all',
+  recruit:  'sec-recruit',
+  onboard:  'sec-onboard',
+  ops:      'sec-ops',
+  finance:  'sec-finance',
+  coaching: 'sec-coaching',
+  platform: 'sec-platform',
+  yln:      'sec-yln',
+  schedule: 'sec-schedule',
+};
+
+const tabs = document.querySelectorAll('.nav-tab');
+const sections = document.querySelectorAll('.section');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    const secId = sectionMap[tab.dataset.section];
+    document.getElementById(secId).classList.add('active');
+    document.getElementById('searchInput').value = '';
+    // restore all category visibility
+    document.querySelectorAll('.category').forEach(c => c.style.display = '');
+    document.querySelectorAll('.card, .script-card').forEach(c => c.style.display = '');
+  });
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (!q) {
+    const activeTab = document.querySelector('.nav-tab.active').dataset.section;
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionMap[activeTab]).classList.add('active');
+    document.querySelectorAll('.category').forEach(c => c.style.display = '');
+    document.querySelectorAll('.card, .script-card').forEach(c => c.style.display = '');
+    return;
+  }
+  sections.forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-all').classList.add('active');
+  const allCards = document.querySelectorAll('#sec-all .card, #sec-all .script-card');
+  allCards.forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+  document.querySelectorAll('#sec-all .category').forEach(cat => {
+    const visible = [...cat.querySelectorAll('.card, .script-card')].some(c => c.style.display !== 'none');
+    cat.style.display = visible ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>
