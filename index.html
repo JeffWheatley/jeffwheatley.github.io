@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wheatley Group — Agent Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1F3864;
+    --navy2:   #162a4e;
+    --gold:    #C9A84C;
+    --gold2:   #a8862e;
+    --white:   #FFFFFF;
+    --bg:      #F0F2F7;
+    --surface: #FFFFFF;
+    --text:    #1a1a2e;
+    --muted:   #6B7280;
+    --border:  #E2E5EA;
+
+    --crm:     #1F3864;
+    --mls:     #1565C0;
+    --listing: #1E7145;
+    --closing: #6A1B9A;
+    --market:  #E65100;
+    --scripts: #C00000;
+    --admin:   #37474F;
+    --cal:     #00695C;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 1px;
+  }
+  .header-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    text-align: right;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-strip {
+    background: var(--navy2);
+    padding: 0 32px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 2px solid var(--gold);
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.85); }
+  .nav-tab.active { color: var(--gold); border-color: var(--gold); }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── CATEGORY ── */
+  .category { margin-bottom: 32px; }
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .category-bar {
+    height: 3px;
+    width: 32px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .category-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .category-count {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  /* ── BOOKMARK CARD ── */
+  .card {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+    border-color: transparent;
+  }
+  .card:active { transform: translateY(0); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+  }
+  .card-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    align-self: flex-start;
+  }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .search-input {
+    width: 100%;
+    max-width: 400px;
+    padding: 10px 14px 10px 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--navy); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* ── QUICK LAUNCH BAR ── */
+  .quick-bar {
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .quick-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-right: 4px;
+  }
+  .quick-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .quick-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+  /* ── SCRIPT CARDS (full width) ── */
+  .script-card {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--scripts);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .script-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .script-num {
+    width: 32px;
+    height: 32px;
+    background: var(--scripts);
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .script-info { flex: 1; }
+  .script-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .script-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .script-arrow { color: var(--muted); font-size: 16px; }
+
+  /* ── INSTRUCTIONS ── */
+  .instructions {
+    background: linear-gradient(135deg, #FFF8E7 0%, #FFF3E0 100%);
+    border: 1px solid #F0D080;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .instructions h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .instructions ol {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .instructions li { font-size: 13px; color: #5a4000; line-height: 1.5; }
+  .instructions strong { color: var(--navy); }
+
+  /* Color schemes per category */
+  .c-crm    { background-color: #E8EDF5; color: var(--crm); }
+  .c-mls    { background-color: #E3F0FD; color: var(--mls); }
+  .c-listing{ background-color: #E8F5E9; color: var(--listing); }
+  .c-closing{ background-color: #F3E5F5; color: var(--closing); }
+  .c-market { background-color: #FFF3E0; color: var(--market); }
+  .c-scripts{ background-color: #FDECEA; color: var(--scripts); }
+  .c-admin  { background-color: #ECEFF1; color: var(--admin); }
+  .c-cal    { background-color: #E0F2F1; color: var(--cal); }
+  .c-gold   { background-color: #FFF8E7; color: var(--gold2); }
+
+  .b-crm    { background: var(--crm); }
+  .b-mls    { background: var(--mls); }
+  .b-listing{ background: var(--listing); }
+  .b-closing{ background: var(--closing); }
+  .b-market { background: var(--market); }
+  .b-scripts{ background: var(--scripts); }
+  .b-admin  { background: var(--admin); }
+  .b-cal    { background: var(--cal); }
+  .b-gold   { background: var(--gold2); }
+
+  /* Card accent line colors */
+  .card.crm::before    { background: var(--crm); }
+  .card.mls::before    { background: var(--mls); }
+  .card.listing::before{ background: var(--listing); }
+  .card.closing::before{ background: var(--closing); }
+  .card.market::before { background: var(--market); }
+  .card.admin::before  { background: var(--admin); }
+  .card.cal::before    { background: var(--cal); }
+  .card.gold::before   { background: var(--gold2); }
+
+  /* ── PRINT / EXPORT NOTE ── */
+  .export-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 0 16px; }
+    .nav-strip { padding: 0 16px; }
+    .main { padding: 20px 12px 60px; }
+    .card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-icon">🏠</div>
+    <div>
+      <div class="header-title">Wheatley Group</div>
+      <div class="header-sub">Agent Command Center</div>
+    </div>
+  </div>
+  <div class="header-date" id="hDate"></div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-strip" id="navStrip">
+  <div class="nav-tab active" data-section="all">⊞ All Tools</div>
+  <div class="nav-tab" data-section="crm">CRM & Pipeline</div>
+  <div class="nav-tab" data-section="ai">🤖 AI Tools</div>
+  <div class="nav-tab" data-section="listings">Marketing & Listings</div>
+  <div class="nav-tab" data-section="mls">MLS & Market</div>
+  <div class="nav-tab" data-section="closing">Closing & Admin</div>
+  <div class="nav-tab" data-section="scripts">Scripts & Tools</div>
+  <div class="nav-tab" data-section="calendar">Calendar & Comms</div>
+  <div class="nav-tab" data-section="business">Business & Finance</div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- QUICK LAUNCH -->
+  <div class="quick-bar">
+    <span class="quick-label">⚡ Quick Launch</span>
+    <a class="quick-btn" href="https://app.followupboss.com" target="_blank">📋 FUB</a>
+    <a class="quick-btn" href="https://mail.google.com" target="_blank">✉️ Gmail</a>
+    <a class="quick-btn" href="https://brightmls.com" target="_blank">🏡 Bright MLS</a>
+    <a class="quick-btn" href="https://calendar.google.com" target="_blank">📅 Calendar</a>
+    <a class="quick-btn" href="https://cloudcma.com" target="_blank">📊 Cloud CMA</a>
+    <a class="quick-btn" href="https://app.skyslope.com" target="_blank">📁 Skyslope</a>
+    <a class="quick-btn" href="https://showingtime.com" target="_blank">🔑 ShowingTime</a>
+    <a class="quick-btn" href="https://jeffwheatley911.realscout.com/agents/sign_in" target="_blank">🔍 RealScout</a>
+    <a class="quick-btn" href="https://claude.ai" target="_blank">🤖 Claude</a>
+    <a class="quick-btn" href="https://perplexity.ai" target="_blank">🔎 Perplexity</a>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="Search any tool...">
+  </div>
+
+  <!-- ══ SECTION: ALL ══ -->
+  <section class="section active" id="sec-all">
+
+    <!-- CRM & PIPELINE -->
+    <div class="category" data-cat="crm">
+      <div class="category-header">
+        <div class="category-bar b-crm"></div>
+        <div class="category-title">CRM & Pipeline</div>
+        <span class="category-count">5</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card crm" href="https://app.followupboss.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">FUB</div><div class="card-name">Follow Up Boss</div></div>
+          <div class="card-desc">Primary CRM — leads, pipeline, action plans, team activity</div>
+          <span class="card-tag c-crm">CRM</span>
+        </a>
+
+        <a class="card crm" href="http://mojosells.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">MJ</div><div class="card-name">Mojo Dialer</div></div>
+          <div class="card-desc">Power dialer — triple-line calling, voicemail drop, lead lists & call tracking</div>
+          <span class="card-tag c-crm">Power Dialer</span>
+        </a>
+
+        <a class="card crm" href="https://app.callrail.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">CR</div><div class="card-name">CallRail</div></div>
+          <div class="card-desc">Call tracking & analytics — know which marketing sources drive calls</div>
+          <span class="card-tag c-crm">Call Tracking</span>
+        </a>
+
+        <a class="card crm" href="https://jeffwheatley911.realscout.com/agents/sign_in" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">RS</div><div class="card-name">RealScout</div></div>
+          <div class="card-desc">Buyer search platform — send listings, track buyer behavior</div>
+          <span class="card-tag c-crm">Buyer Tool</span>
+        </a>
+
+        <a class="card crm" href="https://showingtime.com/solutions/showings-and-offers/showingtime/login" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">ST</div><div class="card-name">ShowingTime</div></div>
+          <div class="card-desc">Appointment scheduling, showing confirmations & feedback</div>
+          <span class="card-tag c-crm">Showings</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- AI TOOLS -->
+    <div class="category" data-cat="ai">
+      <div class="category-header">
+        <div class="category-bar" style="background:#6A1B9A"></div>
+        <div class="category-title">AI Research & Writing Tools</div>
+        <span class="category-count">4</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card" style="border-top:3px solid #D97706" href="https://claude.ai" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700">Claude</div>
+            <div class="card-name">Claude (Anthropic)</div>
+          </div>
+          <div class="card-desc">Best for long-form writing, scripts, documents, analysis & nuanced reasoning</div>
+          <span class="card-tag" style="background:#FEF3C7;color:#92400E">Anthropic</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #10A37F" href="https://chatgpt.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#D1FAE5;color:#065F46;font-size:12px;font-weight:700">GPT</div>
+            <div class="card-name">ChatGPT (OpenAI)</div>
+          </div>
+          <div class="card-desc">Versatile AI — drafting, brainstorming, image generation, research</div>
+          <span class="card-tag" style="background:#D1FAE5;color:#065F46">OpenAI</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #3730A3" href="https://grok.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#E0E7FF;color:#3730A3;font-size:12px;font-weight:700">Grok</div>
+            <div class="card-name">Grok (xAI)</div>
+          </div>
+          <div class="card-desc">Real-time web & X/Twitter data — great for current market news & trends</div>
+          <span class="card-tag" style="background:#E0E7FF;color:#3730A3">xAI</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #0D9488" href="https://perplexity.ai" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#CCFBF1;color:#134E4A;font-size:12px;font-weight:700">Perp</div>
+            <div class="card-name">Perplexity AI</div>
+          </div>
+          <div class="card-desc">AI-powered search with cited sources — fast research & fact-checking</div>
+          <span class="card-tag" style="background:#CCFBF1;color:#134E4A">Search AI</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- MARKETING & LISTINGS -->
+    <div class="category" data-cat="listings">
+      <div class="category-header">
+        <div class="category-bar b-listing"></div>
+        <div class="category-title">Marketing & Listing Tools</div>
+        <span class="category-count">7</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card listing" href="https://notablehome.com/sellerready" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">SR</div><div class="card-name">Seller Ready</div></div>
+          <div class="card-desc">Cash offer / listing prep (Notable rebrand) — seller bridge tool</div>
+          <span class="card-tag c-listing">Listing Prep</span>
+        </a>
+
+        <a class="card listing" href="https://cloudcma.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">CMA</div><div class="card-name">Cloud CMA</div></div>
+          <div class="card-desc">Build CMAs, buyer tours, property reports & listing presentations</div>
+          <span class="card-tag c-listing">CMA</span>
+        </a>
+
+        <a class="card listing" href="https://marketing.c21nm.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">NM</div><div class="card-name">NM Design Studio</div></div>
+          <div class="card-desc">Custom buyer & seller presentations, listing marketing materials</div>
+          <span class="card-tag c-listing">Design</span>
+        </a>
+
+        <a class="card listing" href="https://www.getvyral.com/" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">VY</div><div class="card-name">Vyral Marketing</div></div>
+          <div class="card-desc">Database video marketing — bi-monthly videos sent to your full SOI & sphere</div>
+          <span class="card-tag c-listing">Video Marketing</span>
+        </a>
+
+        <a class="card listing" href="https://motivatedsellers.com/leads/signin" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">NTS</div><div class="card-name">Need To Sell My Home</div></div>
+          <div class="card-desc">Motivated seller lead generation — distressed property owner leads</div>
+          <span class="card-tag c-listing">Lead Gen</span>
+        </a>
+
+        <a class="card listing" href="https://www.propertyleads.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">PL</div><div class="card-name">Property Leads</div></div>
+          <div class="card-desc">Motivated seller leads — off-market, pre-foreclosure & distressed properties</div>
+          <span class="card-tag c-listing">Lead Gen</span>
+        </a>
+
+        <a class="card listing" href="https://app.skyslope.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">SS</div><div class="card-name">Skyslope</div></div>
+          <div class="card-desc">Transaction management — checklists, e-sign, file compliance</div>
+          <span class="card-tag c-listing">Transactions</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- MLS & MARKET -->
+    <div class="category" data-cat="mls">
+      <div class="category-header">
+        <div class="category-bar b-mls"></div>
+        <div class="category-title">MLS & Market Intelligence</div>
+        <span class="category-count">5</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card mls" href="https://brightmls.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-mls">MLS</div>
+            <div class="card-name">Bright MLS</div>
+          </div>
+          <div class="card-desc">Primary MLS — search listings, input listings, run stats</div>
+          <span class="card-tag c-mls">MLS</span>
+        </a>
+
+        <a class="card mls" href="https://cloudcma.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-mls">📊</div>
+            <div class="card-name">Cloud CMA</div>
+          </div>
+          <div class="card-desc">Market reports, CMAs, and buyer tour packages</div>
+          <span class="card-tag c-mls">Reports</span>
+        </a>
+
+        <a class="card mls" href="https://smartcharts.net" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-mls">SC</div>
+            <div class="card-name">Smart Charts</div>
+          </div>
+          <div class="card-desc">Visual market trend charts for listing presentations & farming</div>
+          <span class="card-tag c-mls">Market Data</span>
+        </a>
+
+        <a class="card mls" href=https://c21.sso.listtrac.com/SAML/AssertionConsumerService" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-mls">GR</div>
+            <div class="card-name">The Golden Ruler</div>
+          </div>
+          <div class="card-desc">Marketing analytics — track campaign performance & ROI</div>
+          <span class="card-tag c-mls">Analytics</span>
+        </a>
+
+        <a class="card mls" href="https://www.narrpr.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-mls">RPR</div>
+            <div class="card-name">RPR</div>
+          </div>
+          <div class="card-desc">REALTORS Property Resource — deep property & neighborhood data</div>
+          <span class="card-tag c-mls">Research</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- CLOSING & ADMIN -->
+    <div class="category" data-cat="closing">
+      <div class="category-header">
+        <div class="category-bar b-closing"></div>
+        <div class="category-title">Closing & Compliance</div>
+        <span class="category-count">5</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card closing" href="https://app.skyslope.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-closing">SS</div>
+            <div class="card-name">Skyslope</div>
+          </div>
+          <div class="card-desc">Transaction files, checklists, and compliance management</div>
+          <span class="card-tag c-closing">Transactions</span>
+        </a>
+
+        <a class="card closing" href="https://gcaar.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-closing">GC</div>
+            <div class="card-name">GCAAR</div>
+          </div>
+          <div class="card-desc">Greater Capital Area Association — forms, contracts, education</div>
+          <span class="card-tag c-closing">Forms</span>
+        </a>
+
+        <a class="card closing" href="https://www.mdrealtor.org" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-closing">MAR</div>
+            <div class="card-name">MAR</div>
+          </div>
+          <div class="card-desc">Maryland Association of Realtors — state forms, ethics, CE</div>
+          <span class="card-tag c-closing">Association</span>
+        </a>
+
+        <a class="card closing" href="https://www.dllr.state.md.us/license/reales.shtml" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-closing">MD</div>
+            <div class="card-name">DLLR Maryland</div>
+          </div>
+          <div class="card-desc">MD license renewal, CE verification, regulatory compliance</div>
+          <span class="card-tag c-closing">Licensing</span>
+        </a>
+
+        <a class="card closing" href="https://www.baycountyfl.gov/departments/clerk-of-courts/settlement" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-closing">BAY</div>
+            <div class="card-name">Bay County Settlement</div>
+          </div>
+          <div class="card-desc">Settlement services reference & county records</div>
+          <span class="card-tag c-closing">Settlement</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- CALENDAR & COMMS -->
+    <div class="category" data-cat="calendar">
+      <div class="category-header">
+        <div class="category-bar b-cal"></div>
+        <div class="category-title">Calendar & Communications</div>
+        <span class="category-count">3</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card cal" href="https://calendar.google.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-cal">📅</div>
+            <div class="card-name">Google Calendar</div>
+          </div>
+          <div class="card-desc">Primary calendar — time blocks, appointments, team events</div>
+          <span class="card-tag c-cal">Calendar</span>
+        </a>
+
+        <a class="card cal" href="https://outlook.live.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-cal">📧</div>
+            <div class="card-name">Outlook</div>
+          </div>
+          <div class="card-desc">Email — client communications, office correspondence</div>
+          <span class="card-tag c-cal">Email</span>
+        </a>
+
+        <a class="card cal" href="https://www.realsatisfied.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-cal">⭐</div>
+            <div class="card-name">RealSatisfied</div>
+          </div>
+          <div class="card-desc">Client satisfaction surveys & reviews — automated post-close</div>
+          <span class="card-tag c-cal">Reviews</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- BUSINESS & FINANCE -->
+    <div class="category" data-cat="business">
+      <div class="category-header">
+        <div class="category-bar b-gold"></div>
+        <div class="category-title">Business & Finance</div>
+        <span class="category-count">4</span>
+      </div>
+      <div class="card-grid">
+
+        <a class="card gold" href="https://qbo.intuit.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-gold">QB</div>
+            <div class="card-name">QuickBooks</div>
+          </div>
+          <div class="card-desc">Income, expenses, P&L — your business financial hub</div>
+          <span class="card-tag c-gold">Finance</span>
+        </a>
+
+        <a class="card gold" href="https://drive.google.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-gold">📂</div>
+            <div class="card-name">Seminar Slides Drive</div>
+          </div>
+          <div class="card-desc">Google Drive — seminar decks, training materials, templates</div>
+          <span class="card-tag c-gold">Drive</span>
+        </a>
+
+        <a class="card gold" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-gold">📈</div>
+            <div class="card-name">KPI Tracking</div>
+          </div>
+          <div class="card-desc">Weekly scorecard — dials, contacts, appts, closings, GCI</div>
+          <span class="card-tag c-gold">Tracking</span>
+        </a>
+
+        <a class="card gold" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top">
+            <div class="card-icon c-gold">📍</div>
+            <div class="card-name">Appt Tracking</div>
+          </div>
+          <div class="card-desc">Appointment pipeline log — pre-qual, set, held, converted</div>
+          <span class="card-tag c-gold">Tracking</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- SCRIPTS & FIELD TOOLS -->
+    <div class="category" data-cat="scripts">
+      <div class="category-header">
+        <div class="category-bar b-scripts"></div>
+        <div class="category-title">Scripts & Field Tools</div>
+        <span class="category-count">4</span>
+      </div>
+
+      <a class="script-card" href="https://docs.google.com" target="_blank">
+        <div class="script-num">1</div>
+        <div class="script-info">
+          <div class="script-name">Listing Appointment Script</div>
+          <div class="script-desc">Full listing presentation script — CMA review, value prop, objection handlers, close</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://docs.google.com/document/d/1cVkpDnipBkfo0ZJNxMrlaPOvwDF-4TYu/edit?usp=sharing&ouid=106013194129512397503&rtpof=true&sd=true" target="_blank">
+        <div class="script-num">2</div>
+        <div class="script-info">
+          <div class="script-name">Pre-Qualification Script</div>
+          <div class="script-desc">Seller pre-qual — motivation, financials, decision authority, frankness calibration</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://docs.google.com/document/d/1Crqbi2zZg8a9TYg40nBMBMkKLnkusl7YJSsleoujhzQ/edit?usp=sharing" target="_blank">
+        <div class="script-num">3</div>
+        <div class="script-info">
+          <div class="script-name">Buyer Needs Analysis</div>
+          <div class="script-desc">Buyer consultation worksheet — must-haves, timeline, financing, motivation</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://rest.signtraker.com/Account/Login" target="_blank">
+        <div class="script-num">4</div>
+        <div class="script-info">
+          <div class="script-name">Sign Company Order</div>
+          <div class="script-desc">Sign install / removal request form for listing signage</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ══ SECTION: CRM ══ -->
+  <section class="section" id="sec-crm">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-crm"></div>
+        <div class="category-title">CRM & Pipeline Management</div>
+      </div>
+      <div class="card-grid">
+        <a class="card crm" href="https://app.followupboss.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">FUB</div><div class="card-name">Follow Up Boss</div></div>
+          <div class="card-desc">Full CRM — all leads, action plans, team activity, pipeline stages, calling, texting</div>
+          <span class="card-tag c-crm">Primary CRM</span>
+        </a>
+        <a class="card crm" href="https://app.mojosells.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">MJ</div><div class="card-name">Mojo Dialer</div></div>
+          <div class="card-desc">Triple-line power dialer — voicemail drop, live transfer, lead list management & call recordings</div>
+          <span class="card-tag c-crm">Power Dialer</span>
+        </a>
+        <a class="card crm" href="https://app.callrail.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">CR</div><div class="card-name">CallRail</div></div>
+          <div class="card-desc">Call tracking & attribution — know exactly which marketing drives inbound calls</div>
+          <span class="card-tag c-crm">Call Tracking</span>
+        </a>
+        <a class="card crm" href="https://realscout.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">RS</div><div class="card-name">RealScout</div></div>
+          <div class="card-desc">Buyer search intelligence — automated listing alerts, buyer behavior tracking</div>
+          <span class="card-tag c-crm">Buyer Portal</span>
+        </a>
+        <a class="card crm" href="https://showingtime.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">ST</div><div class="card-name">ShowingTime</div></div>
+          <div class="card-desc">Schedule showings, collect feedback, manage listing access</div>
+          <span class="card-tag c-crm">Showings</span>
+        </a>
+        <a class="card crm" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">📍</div><div class="card-name">Appointment Tracker</div></div>
+          <div class="card-desc">Log and track every appointment — set, pre-qualified, held, converted</div>
+          <span class="card-tag c-crm">Tracking</span>
+        </a>
+        <a class="card crm" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top"><div class="card-icon c-crm">📊</div><div class="card-name">KPI Dashboard</div></div>
+          <div class="card-desc">Weekly activity scorecard — dials, contacts, appts, GCI vs goal</div>
+          <span class="card-tag c-crm">KPIs</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: LISTINGS ══ -->
+  <section class="section" id="sec-listings">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-listing"></div>
+        <div class="category-title">Marketing & Listing Tools</div>
+      </div>
+      <div class="card-grid">
+        <a class="card listing" href="https://sellerready.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">SR</div><div class="card-name">Seller Ready</div></div>
+          <div class="card-desc">Cash offer / listing prep (Notable rebrand) — help sellers prep without cash out-of-pocket</div>
+          <span class="card-tag c-listing">Listing Prep</span>
+        </a>
+        <a class="card listing" href="https://cloudcma.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">CMA</div><div class="card-name">Cloud CMA</div></div>
+          <div class="card-desc">Comparative market analysis, listing presentations, property reports</div>
+          <span class="card-tag c-listing">CMA / Reports</span>
+        </a>
+        <a class="card listing" href="https://www.nmdesignstudio.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">NM</div><div class="card-name">NM Design Studio</div></div>
+          <div class="card-desc">Branded buyer & seller presentations — professional, polished, conversion-focused</div>
+          <span class="card-tag c-listing">Presentations</span>
+        </a>
+        <a class="card listing" href="https://www.vyral.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">VY</div><div class="card-name">Vyral Marketing</div></div>
+          <div class="card-desc">Database video marketing — bi-monthly videos distributed to your full sphere of influence</div>
+          <span class="card-tag c-listing">Video Marketing</span>
+        </a>
+        <a class="card listing" href="https://www.needtosellmyhome.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">NTS</div><div class="card-name">Need To Sell My Home</div></div>
+          <div class="card-desc">Motivated seller leads — distressed and must-sell property owner pipeline</div>
+          <span class="card-tag c-listing">Lead Gen</span>
+        </a>
+        <a class="card listing" href="https://www.propertyleads.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">PL</div><div class="card-name">Property Leads</div></div>
+          <div class="card-desc">Off-market & pre-foreclosure seller leads — motivated seller acquisition</div>
+          <span class="card-tag c-listing">Lead Gen</span>
+        </a>
+        <a class="card listing" href="https://showingtime.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">ST</div><div class="card-name">ShowingTime</div></div>
+          <div class="card-desc">Showing appointments, lockbox access, buyer agent feedback</div>
+          <span class="card-tag c-listing">Showings</span>
+        </a>
+        <a class="card listing" href="https://brightmls.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">MLS</div><div class="card-name">Bright MLS</div></div>
+          <div class="card-desc">Input listings, manage active files, update status and price</div>
+          <span class="card-tag c-listing">MLS Entry</span>
+        </a>
+        <a class="card listing" href="https://app.skyslope.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">SS</div><div class="card-name">Skyslope</div></div>
+          <div class="card-desc">Listing file compliance — upload docs, checklists, e-sign</div>
+          <span class="card-tag c-listing">Compliance</span>
+        </a>
+        <a class="card listing" href="https://docs.google.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">📋</div><div class="card-name">Listing Script</div></div>
+          <div class="card-desc">Full listing appointment presentation script</div>
+          <span class="card-tag c-listing">Script</span>
+        </a>
+        <a class="card listing" href="https://docs.google.com/document/d/1m6cMChrJa7q_gCKyoTkEMh9BMMOvGvvw/edit" target="_blank">
+          <div class="card-top"><div class="card-icon c-listing">🎯</div><div class="card-name">Pre-Qual Script</div></div>
+          <div class="card-desc">Seller pre-qualification call script — KW / Tom Ferry framework</div>
+          <span class="card-tag c-listing">Script</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: MLS ══ -->
+  <section class="section" id="sec-mls">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-mls"></div>
+        <div class="category-title">MLS & Market Intelligence</div>
+      </div>
+      <div class="card-grid">
+        <a class="card mls" href="https://brightmls.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-mls">MLS</div><div class="card-name">Bright MLS</div></div>
+          <div class="card-desc">DMV region MLS — listings, search, stats, input & management</div>
+          <span class="card-tag c-mls">Primary MLS</span>
+        </a>
+        <a class="card mls" href="https://cloudcma.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-mls">📊</div><div class="card-name">Cloud CMA</div></div>
+          <div class="card-desc">CMA reports, market snapshots, buyer tour packages</div>
+          <span class="card-tag c-mls">Market Reports</span>
+        </a>
+        <a class="card mls" href="https://smartcharts.net" target="_blank">
+          <div class="card-top"><div class="card-icon c-mls">SC</div><div class="card-name">Smart Charts</div></div>
+          <div class="card-desc">Visual market trend data — use in listing presentations & farming campaigns</div>
+          <span class="card-tag c-mls">Market Charts</span>
+        </a>
+        <a class="card mls" href="https://www.goldenruler.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-mls">GR</div><div class="card-name">The Golden Ruler</div></div>
+          <div class="card-desc">Marketing performance analytics — track what's generating business</div>
+          <span class="card-tag c-mls">Marketing ROI</span>
+        </a>
+        <a class="card mls" href="https://www.narrpr.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-mls">RPR</div><div class="card-name">RPR</div></div>
+          <div class="card-desc">REALTORS Property Resource — deep property data, valuation, neighborhood reports</div>
+          <span class="card-tag c-mls">Property Data</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: CLOSING ══ -->
+  <section class="section" id="sec-closing">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-closing"></div>
+        <div class="category-title">Closing, Compliance & Associations</div>
+      </div>
+      <div class="card-grid">
+        <a class="card closing" href="https://app.skyslope.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">SS</div><div class="card-name">Skyslope</div></div>
+          <div class="card-desc">Transaction management — files, checklists, compliance, e-sign</div>
+          <span class="card-tag c-closing">Transactions</span>
+        </a>
+        <a class="card closing" href="https://gcaar.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">GC</div><div class="card-name">GCAAR</div></div>
+          <div class="card-desc">Greater Capital Area Association — regional contracts, addenda, CE</div>
+          <span class="card-tag c-closing">Forms & CE</span>
+        </a>
+        <a class="card closing" href="https://www.mdrealtor.org" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">MAR</div><div class="card-name">MAR</div></div>
+          <div class="card-desc">Maryland Association of Realtors — state forms, ethics, advocacy</div>
+          <span class="card-tag c-closing">State Assoc.</span>
+        </a>
+        <a class="card closing" href="https://www.dllr.state.md.us/license/reales.shtml" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">DLLR</div><div class="card-name">DLLR Maryland</div></div>
+          <div class="card-desc">MD license renewal, CE credits, regulatory oversight</div>
+          <span class="card-tag c-closing">Licensing</span>
+        </a>
+        <a class="card closing" href="https://www.baycountyfl.gov/departments/clerk-of-courts/settlement" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">BAY</div><div class="card-name">Bay County Settlement</div></div>
+          <div class="card-desc">County settlement services and public records reference</div>
+          <span class="card-tag c-closing">Settlement</span>
+        </a>
+        <a class="card closing" href="https://www.realsatisfied.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-closing">⭐</div><div class="card-name">RealSatisfied</div></div>
+          <div class="card-desc">Post-close client satisfaction surveys — automate 5-star review collection</div>
+          <span class="card-tag c-closing">Reviews</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: SCRIPTS ══ -->
+  <section class="section" id="sec-scripts">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-scripts"></div>
+        <div class="category-title">Scripts, Field Tools & Presentations</div>
+      </div>
+
+      <a class="script-card" href="https://docs.google.com" target="_blank">
+        <div class="script-num">1</div>
+        <div class="script-info">
+          <div class="script-name">Listing Appointment Script</div>
+          <div class="script-desc">Full listing presentation script — value prop, CMA delivery, objection handlers, and close</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://docs.google.com/document/d/1m6cMChrJa7q_gCKyoTkEMh9BMMOvGvvw/edit" target="_blank">
+        <div class="script-num">2</div>
+        <div class="script-info">
+          <div class="script-name">Pre-Qualification Script (Seller)</div>
+          <div class="script-desc">KW / Tom Ferry framework — motivation, financial qualification, decision authority, frankness scale</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://docs.google.com/document/d/1Crqbi2zZg8a9TYg40nBMBMkKLnkusl7YJSsleoujhzQ/edit?usp=sharing" target="_blank">
+        <div class="script-num">3</div>
+        <div class="script-info">
+          <div class="script-name">Buyer Needs Analysis</div>
+          <div class="script-desc">Buyer consultation worksheet — priorities, timeline, financing status, motivation level</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://www.nmdesignstudio.com" target="_blank">
+        <div class="script-num">4</div>
+        <div class="script-info">
+          <div class="script-name">NM Design Studio — Buyer Presentation</div>
+          <div class="script-desc">Custom branded buyer consultation presentation</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://www.nmdesignstudio.com" target="_blank">
+        <div class="script-num">5</div>
+        <div class="script-info">
+          <div class="script-name">NM Design Studio — Seller Presentation</div>
+          <div class="script-desc">Custom branded listing presentation — marketing plan, pricing, team story</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+      <a class="script-card" href="https://rest.signtraker.com/Account/Login" target="_blank">
+        <div class="script-num">6</div>
+        <div class="script-info">
+          <div class="script-name">Sign Company — Order Form</div>
+          <div class="script-desc">Request sign installation, removal, or rider updates for listings</div>
+        </div>
+        <span class="script-arrow">→</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ══ SECTION: CALENDAR ══ -->
+  <section class="section" id="sec-calendar">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-cal"></div>
+        <div class="category-title">Calendar & Communications</div>
+      </div>
+      <div class="card-grid">
+        <a class="card cal" href="https://calendar.google.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-cal">📅</div><div class="card-name">Google Calendar</div></div>
+          <div class="card-desc">All appointments, time blocks, team events, and prospecting sessions</div>
+          <span class="card-tag c-cal">Primary Calendar</span>
+        </a>
+        <a class="card cal" href="https://outlook.live.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-cal">📧</div><div class="card-name">Outlook</div></div>
+          <div class="card-desc">Client email, office correspondence, and drip follow-up</div>
+          <span class="card-tag c-cal">Email</span>
+        </a>
+        <a class="card cal" href="https://www.realsatisfied.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-cal">⭐</div><div class="card-name">RealSatisfied</div></div>
+          <div class="card-desc">Automated post-close surveys — collect reviews, measure satisfaction</div>
+          <span class="card-tag c-cal">Client Reviews</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: BUSINESS ══ -->
+  <section class="section" id="sec-business">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar b-gold"></div>
+        <div class="category-title">Business Operations & Finance</div>
+      </div>
+      <div class="card-grid">
+        <a class="card gold" href="https://qbo.intuit.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-gold">QB</div><div class="card-name">QuickBooks Online</div></div>
+          <div class="card-desc">P&L, expenses, income tracking, quarterly tax prep</div>
+          <span class="card-tag c-gold">Accounting</span>
+        </a>
+        <a class="card gold" href="https://drive.google.com" target="_blank">
+          <div class="card-top"><div class="card-icon c-gold">📂</div><div class="card-name">Seminar Slides Drive</div></div>
+          <div class="card-desc">Google Drive — all seminar decks, training docs, playbooks</div>
+          <span class="card-tag c-gold">Training</span>
+        </a>
+        <a class="card gold" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top"><div class="card-icon c-gold">📈</div><div class="card-name">KPI Tracking Sheet</div></div>
+          <div class="card-desc">Weekly scorecard — activity, pipeline, and GCI vs. goal</div>
+          <span class="card-tag c-gold">KPIs</span>
+        </a>
+        <a class="card gold" href="https://docs.google.com/spreadsheets" target="_blank">
+          <div class="card-top"><div class="card-icon c-gold">📍</div><div class="card-name">Appointment Tracker</div></div>
+          <div class="card-desc">Log all appointments — pre-qual, set, held, signed</div>
+          <span class="card-tag c-gold">Pipeline</span>
+        </a>
+        <a class="card gold" href="https://docs.google.com/presentation" target="_blank">
+          <div class="card-top"><div class="card-icon c-gold">🎤</div><div class="card-name">Seminar Slides</div></div>
+          <div class="card-desc">Presentation slides for buyer/seller seminars and community events</div>
+          <span class="card-tag c-gold">Presentations</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: AI TOOLS ══ -->
+  <section class="section" id="sec-ai">
+    <div class="category">
+      <div class="category-header">
+        <div class="category-bar" style="background:#6A1B9A"></div>
+        <div class="category-title">AI Research & Writing Tools</div>
+      </div>
+
+      <div style="background:#F5F0FF;border:1px solid #D8B4FE;border-radius:14px;padding:16px 20px;margin-bottom:20px;">
+        <p style="font-size:13px;color:#4C1D95;line-height:1.7">
+          <strong>How to use each tool:</strong>&nbsp;
+          Use <strong>Claude</strong> for writing scripts, documents, playbooks & long-form content.
+          Use <strong>ChatGPT</strong> for brainstorming, quick drafts & image generation.
+          Use <strong>Grok</strong> for real-time market news & social trends.
+          Use <strong>Perplexity</strong> for sourced research & fast fact-checking.
+        </p>
+      </div>
+
+      <div class="card-grid">
+
+        <a class="card" style="border-top:3px solid #D97706" href="https://claude.ai" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700">Claude</div>
+            <div class="card-name">Claude (Anthropic)</div>
+          </div>
+          <div class="card-desc">Best for long-form writing, scripts, documents, analysis & nuanced reasoning. Your agent playbook lives here.</div>
+          <span class="card-tag" style="background:#FEF3C7;color:#92400E">Anthropic</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #10A37F" href="https://chatgpt.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#D1FAE5;color:#065F46;font-size:12px;font-weight:700">GPT</div>
+            <div class="card-name">ChatGPT (OpenAI)</div>
+          </div>
+          <div class="card-desc">Versatile AI — brainstorming, email drafts, image generation, social posts, research.</div>
+          <span class="card-tag" style="background:#D1FAE5;color:#065F46">OpenAI</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #3730A3" href="https://grok.com" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#E0E7FF;color:#3730A3;font-size:12px;font-weight:700">Grok</div>
+            <div class="card-name">Grok (xAI)</div>
+          </div>
+          <div class="card-desc">Real-time web & X/Twitter data. Best for current market news, rate trends & breaking real estate headlines.</div>
+          <span class="card-tag" style="background:#E0E7FF;color:#3730A3">xAI</span>
+        </a>
+
+        <a class="card" style="border-top:3px solid #0D9488" href="https://perplexity.ai" target="_blank">
+          <div class="card-top">
+            <div class="card-icon" style="background:#CCFBF1;color:#134E4A;font-size:12px;font-weight:700">Perp</div>
+            <div class="card-name">Perplexity AI</div>
+          </div>
+          <div class="card-desc">AI search with cited sources. Best for quick research, neighborhood stats & verifying claims before presenting.</div>
+          <span class="card-tag" style="background:#CCFBF1;color:#134E4A">Search AI</span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="export-note">    Wheatley Group Agent Command Center &nbsp;·&nbsp; Bookmark this page in Chrome for instant access to all tools &nbsp;·&nbsp; Updated 2025
+  </div>
+
+</main>
+
+<script>
+// ── Date ──
+const d = new Date();
+document.getElementById('hDate').innerHTML =
+  d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) +
+  '<br><span style="font-size:10px;opacity:0.5">Wheatley Group</span>';
+
+// ── Tab navigation ──
+const tabs    = document.querySelectorAll('.nav-tab');
+const sections = document.querySelectorAll('.section');
+
+const sectionMap = {
+  all:      'sec-all',
+  crm:      'sec-crm',
+  listings: 'sec-listings',
+  mls:      'sec-mls',
+  closing:  'sec-closing',
+  scripts:  'sec-scripts',
+  calendar: 'sec-calendar',
+  business: 'sec-business',
+  ai:       'sec-ai',
+};
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    const secId = sectionMap[tab.dataset.section];
+    document.getElementById(secId).classList.add('active');
+    document.getElementById('searchInput').value = '';
+  });
+});
+
+// ── Search ──
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (!q) {
+    // restore active section
+    const activeTab = document.querySelector('.nav-tab.active').dataset.section;
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionMap[activeTab]).classList.add('active');
+    return;
+  }
+  // Show all section, hide others
+  sections.forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-all').classList.add('active');
+
+  // Filter cards
+  const allCards = document.querySelectorAll('#sec-all .card, #sec-all .script-card');
+  allCards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q) ? '' : 'none';
+  });
+
+  // Hide empty categories
+  document.querySelectorAll('#sec-all .category').forEach(cat => {
+    const visible = [...cat.querySelectorAll('.card, .script-card')].some(c => c.style.display !== 'none');
+    cat.style.display = visible ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>
